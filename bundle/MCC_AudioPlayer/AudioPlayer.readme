@@ -21,7 +21,7 @@ Requirements:
 - AmigaOS 3.1+ with a 68020 or higher, AmigaOS 4.1, or MorphOS
 
 Installation:
-- Extract MCC_AudioPlayer.lha
+- Extract AudioPlayer.lha
 - Run Install-MCC_AudioPlayer
 - The installer copies AudioPlayer.mcc to MUI:Libs/MUI on AmigaOS
   or SYS:Classes/MUI on MorphOS

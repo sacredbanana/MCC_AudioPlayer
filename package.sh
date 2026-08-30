@@ -19,7 +19,7 @@ cp -f docs/MCC_AudioPlayer.doc bundle/MCC_AudioPlayer/Developer/Autodocs/MCC_Aud
 
 mkdir -p out
 cd bundle
-rm -f ../out/MCC_AudioPlayer.lha
+rm -f ../out/AudioPlayer.lha
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
     LHA_OPTS="a -v --ignore-mac-files"
@@ -28,9 +28,9 @@ else
 fi
 
 if [[ -f MCC_AudioPlayer.info ]]; then
-    lha $LHA_OPTS ../out/MCC_AudioPlayer.lha MCC_AudioPlayer MCC_AudioPlayer.info
+    lha $LHA_OPTS ../out/AudioPlayer.lha MCC_AudioPlayer MCC_AudioPlayer.info
 else
-    lha $LHA_OPTS ../out/MCC_AudioPlayer.lha MCC_AudioPlayer
+    lha $LHA_OPTS ../out/AudioPlayer.lha MCC_AudioPlayer
 fi
 
-echo "Created out/MCC_AudioPlayer.lha"
+echo "Created out/AudioPlayer.lha"

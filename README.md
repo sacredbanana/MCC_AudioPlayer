@@ -33,7 +33,7 @@ Outputs land in `out/AudioPlayer_OS3.mcc` (or `_OS4` / `_MorphOS`).
 ./package.sh
 ```
 
-builds all three platforms and writes `out/MCC_AudioPlayer.lha`.
+builds all three platforms and writes `out/AudioPlayer.lha`.
 
 ## Installation on an Amiga
 
