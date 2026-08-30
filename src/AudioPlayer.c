@@ -1,4 +1,6 @@
+#if !defined(__amigaos4__)
 #include <clib/alib_protos.h>
+#endif
 #include <devices/ahi.h>
 #include <dos/dos.h>
 #include <exec/memory.h>
@@ -620,8 +622,13 @@ static BOOL loadWaveformFromSamples(struct AudioPlayerData *data,
     return TRUE;
 }
 
+/* _win/_rp/_app go through mad_RenderInfo, which is NULL until MUIM_Setup. */
+static BOOL objectIsSetup(Object *obj) {
+    return obj != NULL && muiAreaData(obj)->mad_RenderInfo != NULL;
+}
+
 static void redrawWaveform(Object *obj) {
-    if (obj != NULL && _win(obj) != NULL)
+    if (objectIsSetup(obj))
         MUI_Redraw(obj, MADF_DRAWOBJECT);
 }
 
@@ -637,15 +644,18 @@ static void serviceObject(struct IClass *cl, Object *obj) {
     oldPlaying = data->playing;
     servicePlayback(data);
     if ((oldPos != data->positionMs || oldPlaying != data->playing) &&
-        _win(obj) != NULL)
+        objectIsSetup(obj))
         MUI_Redraw(obj, MADF_DRAWUPDATE);
 }
 
 static void addEventHandler(struct IClass *cl, Object *obj) {
     struct AudioPlayerData *data = INST_DATA(cl, obj);
-    Object *window = _win(obj);
+    Object *window;
 
-    if (data->eventHandlerAdded || window == NULL)
+    if (data->eventHandlerAdded || !objectIsSetup(obj))
+        return;
+    window = _win(obj);
+    if (window == NULL)
         return;
     DoMethod(window, MUIM_Window_AddEventHandler, &data->eh);
     data->eventHandlerAdded = TRUE;
@@ -653,10 +663,12 @@ static void addEventHandler(struct IClass *cl, Object *obj) {
 
 static void remEventHandler(struct IClass *cl, Object *obj) {
     struct AudioPlayerData *data = INST_DATA(cl, obj);
-    Object *window = _win(obj);
+    Object *window = NULL;
 
     if (!data->eventHandlerAdded)
         return;
+    if (objectIsSetup(obj))
+        window = _win(obj);
     if (window != NULL)
         DoMethod(window, MUIM_Window_RemEventHandler, &data->eh);
     data->eventHandlerAdded = FALSE;
@@ -1111,7 +1123,7 @@ static SAVEDS ULONG mNew(struct IClass *cl, Object *obj, struct opSet *msg) {
         data->rawChannels = 1;
         data->rawBits = 16;
         data->rawLittleEndian = TRUE;
-        data->hasSpeech = TRUE;
+        data->hasSpeech = FALSE;
         data->penWave = MUIV_AudioPlayer_Pen_Default;
         data->penPeak = MUIV_AudioPlayer_Pen_Default;
         data->penSpec = MUIV_AudioPlayer_Pen_Default;
@@ -1340,7 +1352,7 @@ static SAVEDS ULONG mSet(struct IClass *cl, Object *obj, struct opSet *msg) {
         }
     }
 
-    if (_win(obj) != NULL) {
+    if (objectIsSetup(obj)) {
         if (redraw)
             MUI_Redraw(obj, MADF_DRAWOBJECT);
         else if (update)
@@ -1421,7 +1433,7 @@ static SAVEDS ULONG mPlay(struct IClass *cl, Object *obj, Msg msg) {
 
     (void)msg;
     doCommand(data, MUIV_AudioPlayer_Command_Play);
-    if (_win(obj) != NULL)
+    if (objectIsSetup(obj))
         MUI_Redraw(obj, MADF_DRAWUPDATE);
     return TRUE;
 }
@@ -1431,7 +1443,7 @@ static SAVEDS ULONG mPause(struct IClass *cl, Object *obj, Msg msg) {
 
     (void)msg;
     doCommand(data, MUIV_AudioPlayer_Command_Pause);
-    if (_win(obj) != NULL)
+    if (objectIsSetup(obj))
         MUI_Redraw(obj, MADF_DRAWUPDATE);
     return TRUE;
 }
@@ -1441,7 +1453,7 @@ static SAVEDS ULONG mStop(struct IClass *cl, Object *obj, Msg msg) {
 
     (void)msg;
     doCommand(data, MUIV_AudioPlayer_Command_Stop);
-    if (_win(obj) != NULL)
+    if (objectIsSetup(obj))
         MUI_Redraw(obj, MADF_DRAWUPDATE);
     return TRUE;
 }
@@ -1451,7 +1463,7 @@ static SAVEDS ULONG mRewind(struct IClass *cl, Object *obj, Msg msg) {
 
     (void)msg;
     doCommand(data, MUIV_AudioPlayer_Command_Rewind);
-    if (_win(obj) != NULL)
+    if (objectIsSetup(obj))
         MUI_Redraw(obj, MADF_DRAWUPDATE);
     return TRUE;
 }

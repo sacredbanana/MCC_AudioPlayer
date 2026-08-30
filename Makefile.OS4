@@ -13,16 +13,16 @@ INCDIR = /opt/amiga/ppc-amigaos/include
 
 OBJECTS = $(BUILD_DIR)/library.o $(BUILD_DIR)/AudioPlayer.o
 
-CCFLAGS = -I$(INC_DIR) -I$(SRC_DIR) -I$(INCDIR) -I$(SDKDIR) -Wextra \
+CCFLAGS = -mcrt=newlib -I$(INC_DIR) -I$(SRC_DIR) -I$(INCDIR) -I$(SDKDIR) -Wextra \
 	-Wno-unused-function -Wno-discarded-qualifiers -Wno-int-conversion \
-	-fomit-frame-pointer -DNO_INLINE_STDARG -DNO_PPCINLINE_STDARG \
+	-fomit-frame-pointer -DUSE_INLINE_STDARG \
 	-D__AMIGAOS4__ -D__amigaos4__ -D__USE_INLINE__ -D__NEW_TIMEVAL_DEFINITION_USED__
 ifeq ($(DEBUG),1)
 	CCFLAGS += -DDEBUG -g -Og
 else
 	CCFLAGS += -Ofast
 endif
-LDFLAGS = -nostartfiles
+LDFLAGS = -mcrt=newlib -nostartfiles
 LDLIBS = 
 
 .PHONY: all clean
