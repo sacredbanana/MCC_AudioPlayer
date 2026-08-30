@@ -1,0 +1,120 @@
+; $VER: Install-MCC_AudioPlayer 1.0 (30.08.2026)
+;------------------------------------------------------------------------
+(set @app-name "MCC_AudioPlayer")
+(set @default-dest "SYS:")
+
+(set #installer-ver (/ @installer-version 65536))
+(set #osver (/ (getversion "exec.library" (resident)) 65536))
+(set #os4 0)
+(set #mos 0)
+
+(if (<> (getversion "MorphOS" (resident)) 0)
+  (
+    (set #mos 1)
+  )
+  (if (>= #osver 52)
+    (set #os4 1)
+  )
+)
+
+(if (and #os4 (= #installer-ver 53) )
+  (set #installer-ver 43)
+)
+
+(set #muidir (if (= #mos 1) "SYS:Classes/MUI" "MUI:Libs/MUI") )
+
+(set #welcome
+    ("Welcome to the %s installer.\nThis will install AudioPlayer.mcc 1.0 into your MUI custom class drawer." @app-name)
+)
+
+(set #wrongversion
+(cat "You have an old version of the program 'Installer' "
+     "on your Amiga!\n\nThe installation procedure needs at least Installer 42.9.\n\n"
+     "Please check your configuration!")
+)
+
+(set #os-selection-prompt "Please select which version of AudioPlayer.mcc you want to install:")
+(set #os-selection-help "Choose the version that matches your Amiga system.")
+(set #muidir-missing "The MUI custom class drawer\n\n%s\n\ncould not be found.\n\nInstall MUI first, then run this installer again.")
+(set #installing "Installing %s...")
+(set #done-msg "AudioPlayer.mcc has been installed to\n\n%s\n\nReboot or restart any MUI application that should use it.")
+
+(if (< @installer-version 2752521)
+  (
+    (message #wrongversion)
+    (exit (quiet))
+  )
+)
+
+(welcome #welcome)
+
+(set #os-choice
+  (askchoice
+    (prompt #os-selection-prompt)
+    (help #os-selection-help)
+    (choices
+      "AmigaOS 3.x"
+      "AmigaOS 4.x"
+      "MorphOS"
+    )
+    (default (if #os4 1 (if #mos 2 0)))
+  )
+)
+
+(if (not (exists #muidir))
+  (
+    (message (#muidir-missing #muidir))
+    (exit (quiet))
+  )
+)
+
+(working (#installing @app-name))
+
+(if (= #os-choice 0)
+  (
+    (copyfiles
+      (source "MCC/AudioPlayer_OS3.mcc")
+      (dest #muidir)
+      (newname "AudioPlayer.mcc")
+      (optional "force" "askuser")
+    )
+  )
+)
+(if (= #os-choice 1)
+  (
+    (copyfiles
+      (source "MCC/AudioPlayer_OS4.mcc")
+      (dest #muidir)
+      (newname "AudioPlayer.mcc")
+      (optional "force" "askuser")
+    )
+  )
+)
+(if (= #os-choice 2)
+  (
+    (copyfiles
+      (source "MCC/AudioPlayer_MorphOS.mcc")
+      (dest #muidir)
+      (newname "AudioPlayer.mcc")
+      (optional "force" "askuser")
+    )
+  )
+)
+
+(if (exists "Developer/include/mui/AudioPlayer_mcc.h")
+  (
+    (if (exists "MUI:C/Include/mui")
+      (
+        (copyfiles
+          (source "Developer/include/mui/AudioPlayer_mcc.h")
+          (dest "MUI:C/Include/mui")
+          (optional "force" "askuser")
+        )
+      )
+    )
+  )
+)
+
+(complete 100)
+(message (#done-msg #muidir))
+(exit)
