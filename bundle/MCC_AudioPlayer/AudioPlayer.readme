@@ -3,7 +3,7 @@ Kurz: MUI-Wellenform-Gadget mit AHI-Wiedergabe
 Author: Cameron Armstrong (Nightfox) <cameronscottarmstrong@gmail.com>
 Uploader: Cameron Armstrong (Nightfox) <cameronscottarmstrong@gmail.com>
 Type: dev/mui
-Version: 1.0
+Version: 1.1
 Architecture: m68k-amigaos >= 3.1; ppc-amigaos; ppc-morphos
 Requires: MUI 3+; AHI
 
@@ -36,3 +36,13 @@ Developer:
 
 Source:
 https://github.com/sacredbanana/MCC_AudioPlayer
+
+History:
+1.1 (06.12.2026)
+- No longer reads the window or render info before MUIM_Setup, which
+  could crash when an object was created or updated before its window
+  opened
+- AmigaOS 4: the class has a 68k jump table, so 68k MUI programs can
+  open it, and is built against newlib
+1.0 (30.08.2026)
+- First release

@@ -1,4 +1,4 @@
-; $VER: Install-MCC_AudioPlayer 1.0 (30.08.2026)
+; $VER: Install-MCC_AudioPlayer 1.1 (06.12.2026)
 ;------------------------------------------------------------------------
 (set @app-name "MCC_AudioPlayer")
 (set @default-dest "SYS:")
@@ -24,7 +24,7 @@
 (set #muidir (if (= #mos 1) "SYS:Classes/MUI" "MUI:Libs/MUI") )
 
 (set #welcome
-    ("Welcome to the %s installer.\nThis will install AudioPlayer.mcc 1.0 into your MUI custom class drawer." @app-name)
+    ("Welcome to the %s installer.\nThis will install AudioPlayer.mcc 1.1 into your MUI custom class drawer." @app-name)
 )
 
 (set #wrongversion
